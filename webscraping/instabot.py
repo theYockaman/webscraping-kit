@@ -1,5 +1,4 @@
 
-# Import Modules
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -11,42 +10,56 @@ from utils.file import JSON, Folder
 from datetime import datetime
 import os
 
-
-
-
-__all__ = [
-    "instabot"
-]
-
 class instabot:
-    ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
+    
+    # Selenium Options Variable
     options = Options()
 
     def __init__(self, username:str = None, password:str = None, headless:bool = False):
+        """Instagram Bot 
+
+        :param username: Username of Instagram Account, defaults to None
+        :type username: str, optional
+        :param password: Password of Instagram Account, defaults to None
+        :type password: str, optional
+        :param headless: Display Page `True`:displays page `False`:hides page, defaults to False
+        :type headless: bool, optional
+        """
     
         # Create the Chrome Driver for Selenium
         self.driver = None
         self.username = None
 
         # Username and Password is given, so login
-        if username is not None and password is not None:
-            self.login(username,password)
-            
+        if username is not None and password is not None: self.login(username,password)
+        
+        # Headless Option
         if headless: self.options.add_argument("--headless")
 
     def _checkDriver(self) -> bool:
+        """Check to see if Driver for Selenium Exists
+
+        :raises ValueError: No Driver Found
+        :return: `True`: Driver Exists `False`: Driver Does Not Exist
+        :rtype: bool
+        """
         # Check to see if the Bot is Logged In
         if self.driver is None:
-            raise ValueError()
+            raise ValueError("No Driver Found")
         
         return True
 
     def _goToHomePage(self):
+        """Go to Instagram Home Page
+        """
+        
+        # Check Driver
         self._checkDriver()
         
         # Return to Instagram Home Page
         self.driver.get("https://www.instagram.com")
         sleep(5)
+        
         try:
             # Not Now Btn
             self.driver.find_element(By.XPATH,'/html/body/div[2]/div/div/div[2]/div/div/div[1]/div/div[2]/div/div/div/div/div[2]/div/div/div[3]/button[2]').click()
@@ -55,6 +68,11 @@ class instabot:
             pass
 
     def _goToAccountPage(self, username:str):
+        """Goes to Instagram Account Page
+
+        :param username: Username of Account
+        :type username: str
+        """
 
         # Checks to make sure that Logged In
         self._checkDriver()
@@ -63,7 +81,9 @@ class instabot:
         self.driver.get(f'https://www.instagram.com/{username}/')
         sleep(5)
 
-    def _goToFollowing(self,username:str):
+    def _goToFollowing(self, username:str):
+        """Go to Followers of an Instagram Account
+        """
         # Checks to make sure that Logged In
         self._checkDriver()
 
@@ -71,7 +91,12 @@ class instabot:
         self.driver.get(f'https://www.instagram.com/{username}/following/')
         sleep(5)
 
-    def _goToHashTag(self, hashtag:str):
+    def _goToHashtag(self, hashtag:str):
+        """Instagram Search Hashtag Page
+
+        :param hashtag: Name of hashtag with no (#)
+        :type hashtag: str
+        """
         # Checks to see if Logged IN
         self._checkDriver()
 
@@ -79,12 +104,18 @@ class instabot:
         self.driver.get(f"https://www.instagram.com/explore/tags/{hashtag}/")
         sleep(5)
 
-
     def login(self, username:str, password:str):
+        """Login to Instagram Account
+
+        :param username: Username of Instagram Account
+        :type username: str
+        :param password: Password of Instagram Account
+        :type password: str
+        :raises TypeError: Driver already Exists
+        """
 
         # Driver Must be Empty or equal to None
-        if self.driver is not None:
-            raise TypeError()
+        if self.driver is not None: raise TypeError("Driver already Exists")
         
         # Creates Driver
         self.driver = webdriver.Chrome(options = self.options)
@@ -104,7 +135,7 @@ class instabot:
         # Find and click Login Button
         loginBtn = self.driver.find_element(By.XPATH,'//button[@type="submit"]')
         loginBtn.click()
-        sleep(5)
+        sleep(10)
 
         # NotNow To not Save Login info
         try:
@@ -126,6 +157,8 @@ class instabot:
         self.username = username
 
     def logout(self):
+        """Logout of Instagram Account with closing the driver
+        """
 
         # Makes Sure that we are Logged In to Logout
         self._checkDriver()
@@ -138,6 +171,13 @@ class instabot:
         self.driver = None
 
     def post(self, postFile:str, caption:str):
+        """Post a video or image to Instagram Account
+
+        :param postFile: Post File or the Directory of the Media
+        :type postFile: str
+        :param caption: Caption of the Post
+        :type caption: str
+        """
 
         # Check to see if the Instabot is Logged into an Account
         self._checkDriver()
@@ -199,9 +239,10 @@ class instabot:
         self._goToHomePage()
 
     def topHashtagPosts(self, hashtag:str) -> list:
+        """Top Hashtag Posts Links"""
 
         # Goes to Hashtag Page
-        self._goToHashTag(hashtag)
+        self._goToHashtag(hashtag)
 
         # Retrieve Top Hashtag Posts
         while True:
@@ -209,9 +250,8 @@ class instabot:
                 topPostsArea = self.driver.find_element(By.XPATH,"//article/div[@class ='_aaq8']/div")
                 break
             except:
-                # If it can not find the Top Posts then it will reload the Page
-                self.driver.get(f"https://www.instagram.com/explore/tags/{hashtag}/")
-                sleep(10)
+                self._goToHashtag(hashtag)
+                sleep(5)
 
         # Retrieve the Top Posts
         postLinks = [x.get_attribute('href') for x in topPostsArea.find_elements(By.TAG_NAME,'a')]
@@ -248,6 +288,11 @@ class instabot:
     #     return postLinks
 
     def likePost(self, postLink:str):
+        """Like Post in Instagram
+
+        :param postLink: Post Link
+        :type postLink: str
+        """
         # Checks to see if Logged In
         self._checkDriver()
         
@@ -269,6 +314,11 @@ class instabot:
         self._goToHomePage()
 
     def follow(self, postLink:str):
+        """Follow Account based on Post Link
+
+        :param postLink: Post Link
+        :type postLink: str
+        """
         # Checks to see if Logged In
         self._checkDriver()
         
@@ -276,9 +326,12 @@ class instabot:
         self.driver.get(postLink)
         sleep(5)
 
+        # Username
         username = self.driver.find_element(By.XPATH,'//div[@class="xt0psk2"]').text
         
+        # Not Personal Account
         if username != self.username:
+            
             # Go to Account Page
             self._goToAccountPage(username)
 
@@ -294,6 +347,13 @@ class instabot:
         pass
 
     def downloadPost(self, postLink:str) -> dict:
+        """Download Instagram Post
+
+        :param postLink: Post Link
+        :type postLink: str
+        :return: Details Extracted from Post
+        :rtype: dict
+        """
 
         # Checks to see if Logged In
         self._checkDriver()
@@ -311,10 +371,10 @@ class instabot:
 
         # Amount of Likes
         try:
-            likes = self.driver.find_element(By.XPATH,"//div[contains(text(),' likes')]/span").text
+            likes = self.driver.find_element(By.XPATH,"//span[contains(text(),' likes')]/span").text
         except:
             try:
-                likes = self.driver.find_element(By.XPATH,"//div[contains(text(),' others')]/span").text
+                likes = self.driver.find_element(By.XPATH,"//span[contains(text(),' others')]/span").text
             except:
                 likes = "0"
 
@@ -347,20 +407,23 @@ class instabot:
         # Creates JSON File for Post
         detailsFile = JSON(f"{folder.directory}/{username}_{str(datetime.now().date())}_details.json")
         details = detailsFile.read()
-        
-        details.update({ "postDirectory":f"{self.ROOT_PATH}/Posts/{postFile}"
-                        ,"postLink":postLink
-                        ,"username":username
-                        ,"caption":caption
-                        ,"likes":likes
-                        
-                        })
+        details.update({"postDirectory":f"{folder.directory}/{postFile}"})
+        details.update({"orgMedia":media})
+        details.update({"postLink":postLink})
+        details.update({"username":username})
+        details.update({"caption":caption})
+        details.update({"likes":likes})
         detailsFile.write(details)
 
         self._goToHomePage()
         return details
 
-    def deleteOldPosts(self,numOldestPost:int) :
+    def deleteOldPosts(self, numOldestPost:int):
+        """Delete Old Posts
+
+        :param numOldestPost: Number of Old Posts to Delete
+        :type numOldestPost: int
+        """
         # Go to Account Page
         self._goToAccountPage()
 
@@ -399,6 +462,11 @@ class instabot:
         self._goToHomePage()
 
     def unfollow(self, numAccounts:int):
+        """Unfollow Amount of Accounts
+
+        :param numAccounts: Number of Accounts
+        :type numAccounts: int
+        """
 
         # Go to Account Page
         self._goToFollowing(self.username)
@@ -434,9 +502,43 @@ class instabot:
             sleep(5)
 
         self._goToHomePage()
+  
+    def _createCaption(self, mediaLocation:str):
+        """Create AI Caption
 
+        :param mediaLocation: _description_
+        :type mediaLocation: str
+        :param postComment: _description_
+        :type postComment: str
+        """
+        # Go to https://ahrefs.com/writing-tools/instagram-caption-generator to generate Captions for Insta
+        # https://www.copy.ai/tools/instagram-caption-generator 
+        self._checkDriver()
         
-
+        # Return to Instagram Home Page
+        self.driver.get("https://www.copy.ai/tools/instagram-caption-generator")
+        sleep(5)
+        
+        # '//div/input[@accept = 'image/jpeg,image/png,image/heic,image/heif,video/mp4,video/quicktime']'
+        self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight*.03);")
+        sleep(10)
+        
+        mediaInput = self.driver.find_element(By.XPATH,'//*[@placeholder="The URL of the image to analyze"]')
+    
+        mediaInput.send_keys(mediaLocation)
+        sleep(5)
+        
+        povInput = self.driver.find_element(By.ID,'pov')
+        povInput.send_keys('first person')
+        sleep(5)
+        
+        toneInput = self.driver.find_element(By.ID,'tone')
+        toneInput.send_keys('friendly')
+        sleep(5)
+        
+        submitBtn = self.driver.find_element(By.XPATH,"//button[@aria-label = 'Submit']")
+        submitBtn.click()
+        sleep(5)
 
 
 
