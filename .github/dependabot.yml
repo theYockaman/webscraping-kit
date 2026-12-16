@@ -1,13 +1,16 @@
 version: 2
 updates:
+  # npm only: GitHub Actions is off on this repo, so Actions updates aren't needed.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 3
     groups:
-      dev-dependencies:
-        dependency-type: development
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # selenium-webdriver 4.47+ needs Node 22, and 4.52+ needs Node 24.22+. The dev copy stays on
+      # 4.46 so `npm ci` works on Node 20 (our engines floor) with engine-strict on.
+      - dependency-name: selenium-webdriver
+        update-types: [version-update:semver-minor, version-update:semver-major]
