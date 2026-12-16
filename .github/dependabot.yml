@@ -1,13 +1,16 @@
+# Weekly update PRs, minor and patch bumps grouped into one, majors on their own. There is no CI
+# workflow, so check each PR locally before merging:
+#   gh pr checkout <number> && npm ci && npm run check
 version: 2
 updates:
-  # npm only: GitHub Actions is off on this repo, so Actions updates aren't needed.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday
     open-pull-requests-limit: 3
     groups:
-      minor-and-patch:
+      npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
       # selenium-webdriver 4.47+ needs Node 22, and 4.52+ needs Node 24.22+. The dev copy stays on

@@ -80,7 +80,7 @@ requests. `npm run check` locally is the only gate: run it before every commit.
   sections: Added, Changed, Fixed, Removed).
 - The package is published to **GitHub Packages** (`publishConfig.registry` is
   `https://npm.pkg.github.com`), not npmjs.com.
-- Because Actions is off, releases are cut by hand: `npm version <patch|minor|major>`,
-  `git push --follow-tags`, `npm publish` (runs `npm run check` first), then
-  `gh release create vX.Y.Z`. Never push a tag or publish without the owner's go-ahead, and never
-  handle their tokens: they log in with `npm login` themselves.
+- Releases are published locally (there is no release workflow): changelog, `npm version
+<patch|minor|major>`, `npm run check`, `npm publish`, `git push --follow-tags`, GitHub release.
+  The `release` skill has the steps. Never publish, tag or push without the owner's go-ahead, and
+  never handle their tokens: they log in with `npm login` themselves.

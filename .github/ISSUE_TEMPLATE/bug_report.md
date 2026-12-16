@@ -10,4 +10,4 @@ labels: bug
 
 **How to reproduce**
 
-**Versions** (package, Node, OS)
+**Versions** (package, Node or Python, OS)
