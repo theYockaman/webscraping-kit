@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Repo scaffolding follows [package-template](https://github.com/theYockaman/package-template)
+  0.2.0 (`TEMPLATE_VERSION`): local release steps, the template's `CLAUDE.md`, Dependabot and
+  `.gitattributes`. The unused CI and Release workflows are removed (GitHub Actions is off).
+
 ## [1.0.0] - 2026-12-15
 
 First release as **webscraping-kit**, an npm package published as `@theyockaman/webscraping-kit`.

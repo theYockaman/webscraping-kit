@@ -157,19 +157,20 @@ Built on [package-template](https://github.com/theYockaman/package-template).
 
 ## Releasing
 
-> **GitHub Actions is turned off on this repo** to stay inside the Actions budget, so the CI and
-> Release workflows in `.github/workflows/` don't run. Run `npm run check` locally before merging,
-> and publish by hand as below. The workflows are kept so they work if Actions is turned back on.
+You publish releases from your own machine to **GitHub Packages**. There is no release workflow
+(GitHub Actions is off on this account).
 
-1. Move the **Unreleased** entries in `CHANGELOG.md` under the new version.
-2. `npm version <patch|minor|major>` (bumps `package.json` and tags `vX.Y.Z`), then
-   `git push --follow-tags`.
-3. Log in to GitHub Packages once:
-   `npm login --scope=@theyockaman --auth-type=legacy --registry=https://npm.pkg.github.com`, with
-   a personal access token (classic) that has `write:packages`.
-4. `npm publish`. It runs `npm run check` first and publishes to GitHub Packages
-   (`publishConfig.registry`).
-5. `gh release create vX.Y.Z --notes-from-tag` (or `--generate-notes`).
+1. Once: log in to GitHub Packages with a personal access token (classic) that has
+   `write:packages`:
+   `npm login --scope=@theyockaman --auth-type=legacy --registry=https://npm.pkg.github.com`.
+2. Move the **Unreleased** entries in `CHANGELOG.md` under the new version and today's date.
+3. `npm version patch` (or `minor` / `major`). It bumps `package.json`, commits and tags `vX.Y.Z`.
+4. `npm run check`.
+5. `npm publish`. It runs the check again (`prepublishOnly`) and publishes to GitHub Packages
+   (`publishConfig.registry`). A version can't be reused once published.
+6. `git push --follow-tags`, then `gh release create vX.Y.Z --notes "<the changelog section>"`.
+
+In Claude Code, `/release patch` walks through this and asks before publishing.
 
 ## License
 
